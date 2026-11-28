@@ -22,10 +22,14 @@ public class DepotRapports implements AutoCloseable {
     public List<RapportMission> trouverTousLesRapports() {
         EntityManager em = emf.createEntityManager();
         TypedQuery<RapportMission> requete = em.createQuery(
-            "SELECT r FROM rapportMission r", 
+            "SELECT r FROM RapportMission r",
             RapportMission.class);
 
-        return requete.getResultList();
+        try {
+            return requete.getResultList();
+        } finally {
+            em.close();
+        }
     }
 
     // celle là prend au paramètre un corps celeste, et la suivante une chaîne de caractères avec un nom

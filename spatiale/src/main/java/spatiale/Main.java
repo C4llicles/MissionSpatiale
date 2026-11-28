@@ -9,6 +9,9 @@ public class Main {
     public static void main(String[] args) {
         int missionId = 1;
         Random random = new Random();
+
+        // DepotRapports depot = new DepotRapports();
+
         CorpsCeleste mars = new CorpsCeleste(missionId, "Mars", 5, 5, TypeMonde.ROCHEUSE);
 
         Directeur directeur = new Directeur("Martin", "Alex", Personne.Genre.Autre, "0000000000");
@@ -68,6 +71,11 @@ public class Main {
         
         afficher("Démarrage de la mission \"" + nomMission + "\".");
         mission.demarrerMission();
+        // depot.enregistrer(mission.getRapport());
+
+        // affichage des rapports de mission
+        
+        // depot.close();
     }
 
     public static void afficher(String message) {

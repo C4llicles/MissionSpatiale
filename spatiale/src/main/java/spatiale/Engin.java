@@ -24,17 +24,19 @@ abstract class Engin {
     public int idMission;
     private final StrategieExploration strategieExploration;
     private TypeDeplacement typeDeplacement;
+    private Operateur operateur;
 
-    public Engin(int id, String nom, Etat etat,  List<Integer> position, StrategieExploration strategieExploration) {
+    public Engin(int id, String nom, Etat etat,  List<Integer> position, StrategieExploration strategieExploration, Operateur operateur) {
         this.id = id;
         this.nom = nom;
         this.etat = etat;
         this.position = position;
         this.strategieExploration = java.util.Objects.requireNonNull(strategieExploration);
+        assignerOperateur(operateur);
     }
 
-    public Engin(int id, String nom, Etat etat, StrategieExploration strategieExploration) {
-        this(id, nom, etat, List.of(0, 0), strategieExploration);
+    public Engin(int id, String nom, Etat etat, StrategieExploration strategieExploration, Operateur operateur) {
+        this(id, nom, etat, List.of(0, 0), strategieExploration, operateur);
     }
 
     public void setNom(String nom) {
@@ -55,6 +57,37 @@ abstract class Engin {
 
     public void assignerMission(int idMission) {
         this.idMission = idMission;
+    }
+
+    public void libererMission() {
+        idMission = 0;
+    }
+
+    public Operateur getOperateur() {
+        return operateur;
+    }
+
+    public void assignerOperateur(Operateur operateur) {
+        java.util.Objects.requireNonNull(operateur).assignerEngin(this);
+    }
+
+    public void libererOperateur() {
+        if (operateur != null) {
+            operateur.libererEngin();
+        }
+    }
+
+    void lierOperateur(Operateur operateur) {
+        if (this.operateur != null && this.operateur != operateur) {
+            throw new IllegalStateException("Cet engin est déjà affecté à un autre opérateur.");
+        }
+        this.operateur = operateur;
+    }
+
+    void delierOperateur(Operateur operateur) {
+        if (this.operateur == operateur) {
+            this.operateur = null;
+        }
     }
 
     public int getId() {

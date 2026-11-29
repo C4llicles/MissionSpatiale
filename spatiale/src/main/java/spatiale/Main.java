@@ -50,7 +50,7 @@ public class Main {
                 Set.of(Competence.PILOTAGE_DRONE, Competence.TELECOMMUNICATIONS));
         Operateur maintenanceLune = new Operateur(
                 "Girard", "Lea", Personne.Genre.Femme, "0000000000",
-                Set.of(Competence.MAINTENANCE, Competence.ENERGIE));
+                Set.of(Competence.MAINTENANCE, Competence.ENERGIE, Competence.PILOTAGE_ROVER));
         Operateur piloteRoverTitan = new Operateur(
                 "Mercier", "Paul", Personne.Genre.Homme, "0000000000",
                 Set.of(Competence.PILOTAGE_ROVER, Competence.ENERGIE));
@@ -59,7 +59,7 @@ public class Main {
                 Set.of(Competence.PILOTAGE_DRONE, Competence.GEOLOGIE));
         Operateur maintenanceTitan = new Operateur(
                 "Guerin", "Louis", Personne.Genre.Homme, "0000000000",
-                Set.of(Competence.MAINTENANCE, Competence.TELECOMMUNICATIONS));
+                Set.of(Competence.MAINTENANCE, Competence.TELECOMMUNICATIONS, Competence.PILOTAGE_ROVER));
 
         new Cadet("Muller", "Chloe", Personne.Genre.Femme, "0000000000", piloteRoverTitan);
         new Cadet("Henry", "Adam", Personne.Genre.Homme, "0000000000", maintenanceTitan);
@@ -70,23 +70,22 @@ public class Main {
 
 
         List<Engin> enginsMission1 = List.of(
-                new Rover(1, "Rover_s100"),
-                new Rover(2, "Rover_a550"),
-                new Rover(3, "Rover_7200"),
-                new Drone(4, "Drone_a10"),
-                new Drone(5, "Drone_s50"));
+                new Rover(1, "Rover_s100", operateur),
+                new Rover(2, "Rover_a550", operateur2),
+                new Rover(3, "Rover_7200", operateur3),
+                new Rover(14, "Rover_mars_4", operateurMaintenance),
+                new Drone(4, "Drone_a10", piloteDrone),
+                new Drone(5, "Drone_s50", piloteDrone2));
 
         List<Engin> enginsMission2 = List.of(
-                new Rover(6, "Rover_lunaire_1"),
-                new Rover(7, "Rover_lunaire_2"),
-                new Drone(8, "Drone_lunaire_1"),
-                new Drone(9, "Drone_lunaire_2"));
+                new Rover(6, "Rover_lunaire_1", piloteRoverLune),
+                new Rover(7, "Rover_lunaire_2", maintenanceLune),
+                new Drone(8, "Drone_lunaire_1", piloteDroneLune));
 
         List<Engin> enginsMission3 = List.of(
-                new Rover(10, "Rover_titan_1"),
-                new Rover(11, "Rover_titan_2"),
-                new Drone(12, "Drone_titan_1"),
-                new Drone(13, "Drone_titan_2"));
+                new Rover(10, "Rover_titan_1", piloteRoverTitan),
+                new Rover(11, "Rover_titan_2", maintenanceTitan),
+                new Drone(12, "Drone_titan_1", piloteDroneTitan));
 
         String nomMission = "Exploration de Mars";
         Mission mission1 = new Mission(

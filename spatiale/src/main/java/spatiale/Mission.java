@@ -38,6 +38,23 @@ public class Mission {
         directeur = newDirecteur;
         operateurs = newOperateurs;
         engins = newEngins;
+        if (operateurs.size() != engins.size()) {
+            throw new IllegalArgumentException("Chaque opérateur et chaque engin de la mission doivent être associés un à un.");
+        }
+        for (Operateur operateur : operateurs) {
+            if (operateur == null || operateur.getEnginEnCours() == null
+                    || !engins.contains(operateur.getEnginEnCours())
+                    || operateur.getEnginEnCours().getOperateur() != operateur) {
+                throw new IllegalArgumentException("Chaque opérateur de la mission doit piloter un engin associé.");
+            }
+        }
+        for (Engin engin : engins) {
+            if (engin == null || engin.getOperateur() == null
+                    || !operateurs.contains(engin.getOperateur())
+                    || engin.getOperateur().getEnginEnCours() != engin) {
+                throw new IllegalArgumentException("Chaque engin de la mission doit être associé à un opérateur.");
+            }
+        }
     }
 // getLongueurMax()
     public void genererZonesObjectifs(Random random, CorpsCeleste corpsCeleste) {
@@ -103,8 +120,8 @@ public class Mission {
                         cadet.promotion();
                     }
                 }
-        }
-        directeur.incrementerMissionsReussies(budget);
+            }
+            directeur.incrementerMissionsReussies(budget);
         } else {
             directeur.incrementerMissionsEchouees(budget);
         }
@@ -121,6 +138,8 @@ public class Mission {
                 Main.afficher("L'engin " + engin.getNom() + " est de retour à la base et est maintenant disponible.");
                 engin.setEtat(Etat.Disponible);
             }
+            engin.libererMission();
+            engin.libererOperateur();
         }
 
         etat = EtatMission.TERMINEE;
@@ -154,6 +173,20 @@ public class Mission {
                 }
             }
         }
+        for (Engin engin : engins) {
+            if (engin.getEtat() != Etat.Disponible) {
+                Main.afficher("Impossible de démarrer la mission : l'engin " + engin.getNom() + " n'est pas disponible.");
+                return;
+            }
+            if (engin.getOperateur() == null) {
+                Main.afficher("Impossible de démarrer la mission : l'engin " + engin.getNom() + " n'a pas d'opérateur assigné.");
+                return;
+            }
+        }
+        if (directeur == null) {
+            Main.afficher("Impossible de démarrer la mission : aucun directeur assigné.");
+            return;
+        }
 
         // Démarrage de la mission
         etat = EtatMission.EN_COURS;
@@ -185,52 +218,47 @@ public class Mission {
                 }
             }
             for (Operateur op : operateurs) {
+                Engin engin = op.getEnginEnCours();
                 if (op.getCompetences().contains(Operateur.Competence.PILOTAGE_ROVER) && !op.getCooldownEnCours()) {
-                    for (Engin engin : engins) {
-                        if (engin.getEtat() == Etat.EnMission && engin.getStrategieExploration() instanceof ExplorationPrelevement) {
-                            List<List<Integer>> positionsDisponibles = new ArrayList<>();
-                            for (int x = 0; x < corpsCeleste.getLongueur(); x++) {
-                                for (int y = 0; y < corpsCeleste.getLargeur(); y++) {
-                                    Zone zone = corpsCeleste.getCarte()[x][y];
-                                    if (!zone.isPreleve() && !(zone.isCartographie() && zone.isARisque())) {
-                                        positionsDisponibles.add(List.of(x, y));
-                                    }
+                    if (engin.getEtat() == Etat.EnMission && engin.getStrategieExploration() instanceof ExplorationPrelevement) {
+                        List<List<Integer>> positionsDisponibles = new ArrayList<>();
+                        for (int x = 0; x < corpsCeleste.getLongueur(); x++) {
+                            for (int y = 0; y < corpsCeleste.getLargeur(); y++) {
+                                Zone zone = corpsCeleste.getCarte()[x][y];
+                                if (!zone.isPreleve() && !(zone.isCartographie() && zone.isARisque())) {
+                                    positionsDisponibles.add(List.of(x, y));
                                 }
                             }
-                            if (!positionsDisponibles.isEmpty()) {
-                                List<Integer> newPosition = positionsDisponibles.get(Config.random.nextInt(positionsDisponibles.size()));
-                                if (engin.deplacer(newPosition, id, corpsCeleste)
-                                        && engin.getEtat() != Etat.Detruit
-                                        && engin.getEtat() != Etat.Panne) {
-                                    engin.explorer(corpsCeleste);
-                                }
-                            }
-                            op.setCooldownEnCours(true);
-                            break;
                         }
+                        if (!positionsDisponibles.isEmpty()) {
+                            List<Integer> newPosition = positionsDisponibles.get(Config.random.nextInt(positionsDisponibles.size()));
+                            if (engin.deplacer(newPosition, id, corpsCeleste)
+                                    && engin.getEtat() != Etat.Detruit
+                                    && engin.getEtat() != Etat.Panne) {
+                                engin.explorer(corpsCeleste);
+                            }
+                        }
+                        op.setCooldownEnCours(true);
                     }
                 } else if (op.getCompetences().contains(Operateur.Competence.PILOTAGE_DRONE) && !op.getCooldownEnCours()) {
-                    for (Engin engin : engins) {
-                        if (engin.getEtat() == Etat.EnMission && engin.getStrategieExploration() instanceof ExplorationCartographie) {
-                            List<List<Integer>> positionsDisponibles = new ArrayList<>();
-                            for (int x = 0; x < corpsCeleste.getLongueur(); x++) {
-                                for (int y = 0; y < corpsCeleste.getLargeur(); y++) {
-                                    if (!corpsCeleste.getCarte()[x][y].cartographie) {
-                                        positionsDisponibles.add(List.of(x, y));
-                                    }
+                    if (engin.getEtat() == Etat.EnMission && engin.getStrategieExploration() instanceof ExplorationCartographie) {
+                        List<List<Integer>> positionsDisponibles = new ArrayList<>();
+                        for (int x = 0; x < corpsCeleste.getLongueur(); x++) {
+                            for (int y = 0; y < corpsCeleste.getLargeur(); y++) {
+                                if (!corpsCeleste.getCarte()[x][y].cartographie) {
+                                    positionsDisponibles.add(List.of(x, y));
                                 }
                             }
-                            if (!positionsDisponibles.isEmpty()) {
-                                List<Integer> newPosition = positionsDisponibles.get(Config.random.nextInt(positionsDisponibles.size()));
-                                if (engin.deplacer(newPosition, id, corpsCeleste)
-                                        && engin.getEtat() != Etat.Detruit
-                                        && engin.getEtat() != Etat.Panne) {
-                                    engin.explorer(corpsCeleste);
-                                }
-                            }
-                            op.setCooldownEnCours(true);
-                            break;
                         }
+                        if (!positionsDisponibles.isEmpty()) {
+                            List<Integer> newPosition = positionsDisponibles.get(Config.random.nextInt(positionsDisponibles.size()));
+                            if (engin.deplacer(newPosition, id, corpsCeleste)
+                                    && engin.getEtat() != Etat.Detruit
+                                    && engin.getEtat() != Etat.Panne) {
+                                engin.explorer(corpsCeleste);
+                            }
+                        }
+                        op.setCooldownEnCours(true);
                     }
                 }
             }

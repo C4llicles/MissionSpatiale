@@ -22,6 +22,7 @@ public class Operateur extends Personne {
     private boolean missionEnCours;
     private List<Cadet> cadetsSousTutelle;
     private boolean cooldownEnCours; // pour éviter que l'opérateur utilise sa compétence deux fois en un cyble.
+    private Engin enginEnCours; // L'engin que l'opérateur est en train de piloter
 
     public Operateur(String nom, String prenom, Genre genre, String telephone, Set<Competence> competences) {
         super(nom, prenom, genre, telephone);
@@ -47,7 +48,44 @@ public class Operateur extends Personne {
                 "Un opérateur doit avoir entre 1 et 3 compétences et un opérateur ne peut pas avoir deux compétences de pilotage différentes."
             );
         }
+        if (enginEnCours != null && !peutPiloter(competences, enginEnCours)) {
+            throw new IllegalArgumentException("Les compétences de l'opérateur ne permettent pas de piloter son engin.");
+        }
         this.competences = EnumSet.copyOf(competences);
+    }
+
+    public Engin getEnginEnCours() {
+        return enginEnCours;
+    }
+
+    public void assignerEngin(Engin engin) {
+        java.util.Objects.requireNonNull(engin);
+        if (enginEnCours != null && enginEnCours != engin) {
+            throw new IllegalStateException("L'opérateur pilote déjà un autre engin.");
+        }
+        if (!peutPiloter(competences, engin)) {
+            throw new IllegalArgumentException("Les compétences de l'opérateur ne permettent pas de piloter cet engin.");
+        }
+        engin.lierOperateur(this);
+        enginEnCours = engin;
+    }
+
+    public void libererEngin() {
+        if (enginEnCours != null) {
+            Engin engin = enginEnCours;
+            enginEnCours = null;
+            engin.delierOperateur(this);
+        }
+    }
+
+    private boolean peutPiloter(Set<Competence> competences, Engin engin) {
+        if (engin.getStrategieExploration() instanceof ExplorationPrelevement) {
+            return competences.contains(Competence.PILOTAGE_ROVER);
+        }
+        if (engin.getStrategieExploration() instanceof ExplorationCartographie) {
+            return competences.contains(Competence.PILOTAGE_DRONE);
+        }
+        return false;
     }
 
     public boolean isMissionEnCours() {

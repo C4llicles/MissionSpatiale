@@ -1,15 +1,19 @@
 package spatiale;
 
-import org.junit.jupiter.api.BeforeEach;
+import java.util.Set;
+
 import org.junit.jupiter.api.Test;
-import spatiale.Engin.Etat;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 public class DroneTest {
-    @BeforeEach
-    void creerRover() {
-        Engin rover = new Rover(1, "Rover1");
-    }
-/*
     @Test
-    void */
+    void droneEstAffecteAUnOperateurCapableDeLePiloter() {
+        Operateur operateur = new Operateur(
+                "Durand", "Camille", Personne.Genre.Autre, "0000000000",
+                Set.of(Operateur.Competence.PILOTAGE_DRONE));
+        Engin drone = new Drone(1, "Drone1", operateur);
+
+        assertSame(drone, operateur.getEnginEnCours());
+        assertSame(operateur, drone.getOperateur());
+    }
 }

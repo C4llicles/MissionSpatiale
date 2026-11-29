@@ -61,6 +61,8 @@ public class Mission {
         for (int x = 0; x < corpsCeleste.getLongueur(); x++) {
             for (int y = 0; y < corpsCeleste.getLargeur(); y++) {
                 if (corpsCeleste.getCarte()[x][y].objectif) {
+                    // nous ne comptons que les zones objectives prélevées comme étant explorées, car le fait de cartographier une zone
+                    // sert à rendere le déplacement sûr pour un rover, à s'assurer qu'il ne tombe pas en panne lors du déplacement
                     if (corpsCeleste.getCarte()[x][y].preleve) {
                         cptZonesExplorees++;
                     }

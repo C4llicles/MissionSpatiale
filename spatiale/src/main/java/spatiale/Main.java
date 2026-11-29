@@ -10,7 +10,7 @@ public class Main {
         int missionId = 1;
         Random random = new Random();
 
-        // DepotRapports depot = new DepotRapports();
+        DepotRapports depot = new DepotRapports();
 
         CorpsCeleste mars = new CorpsCeleste(missionId, "Mars", 5, 5, TypeMonde.ROCHEUSE);
 
@@ -71,11 +71,13 @@ public class Main {
         
         afficher("Démarrage de la mission \"" + nomMission + "\".");
         mission.demarrerMission();
-        // depot.enregistrer(mission.getRapport());
-
-        // affichage des rapports de mission
         
-        // depot.close();
+        depot.enregistrer(mission.getRapport());
+        for (RapportMission rap : depot.trouverTousLesRapports()) {
+                System.out.println();
+                System.out.println(rap);
+        }
+        depot.close();
     }
 
     public static void afficher(String message) {

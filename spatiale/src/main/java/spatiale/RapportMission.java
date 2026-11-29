@@ -80,5 +80,11 @@ public class RapportMission {
         return budget;
     }
 
-    
+    @Override
+    public String toString() {
+        String buf = ("Mission \"" + nomMission + "\"\n" + date + "\nDestination : " + nomCorpsCeleste + "\nZones explorées : " + nbreZonesExplorees + "\nNombre d'échantillons collectés : " + nbreEchantillons + "\nBudget : " + budget + "\n");
+        if (reussite) buf += ("Réussie");
+        else buf+= ("Échouée");
+        return buf;
+    }
 }

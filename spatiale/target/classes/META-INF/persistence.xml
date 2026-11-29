@@ -13,7 +13,7 @@
                       value="org.h2.Driver"/>
             <property name="jakarta.persistence.jdbc.url"
                       value="jdbc:h2:./data/astro"/>
-            <property name="hibernate.hbm2ddl.auto" value="update"/> <!-- update ici crée la table au premier lancement et la met à jour ensuite, sinon si on veut pas garder les rapports entre les exécutions on peut mettre create -->
+            <property name="hibernate.hbm2ddl.auto" value="update"/> <!-- update ici pour mettre la table à jour, sinon pour réinitialiser (ex. après ajout de nouvelle colonne) mettre create -->
         </properties>
     </persistence-unit>
 </persistence>

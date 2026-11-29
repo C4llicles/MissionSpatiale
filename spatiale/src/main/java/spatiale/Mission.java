@@ -25,6 +25,7 @@ public class Mission {
     private List<Engin> engins;
     private volatile EtatMission etat = EtatMission.PLANIFIEE; // volatile pour que le programme puisse consulter l'état pendant la simulation
     private RapportMission rapport;
+    private int zonesObjectifsExplorees = 0; // sera affiché dans le rapport
 
     public Mission(int newId, String newNom, CorpsCeleste newCorpsCeleste, LocalDate newDate, int newBudget, Directeur newDirecteur, List<Operateur> newOperateurs, List<Engin>newEngins) {
         id = newId;
@@ -54,20 +55,19 @@ public class Mission {
     }
 
     public boolean verifierMissionReussie() {
-        int cptZonesExplorees = 0;
         for (int x = 0; x < corpsCeleste.getLongueur(); x++) {
             for (int y = 0; y < corpsCeleste.getLargeur(); y++) {
                 if (corpsCeleste.getCarte()[x][y].objectif) {
                     // nous ne comptons que les zones objectives prélevées comme étant explorées, car le fait de cartographier une zone
                     // sert à rendere le déplacement sûr pour un rover, à s'assurer qu'il ne tombe pas en panne lors du déplacement
                     if (corpsCeleste.getCarte()[x][y].preleve) {
-                        cptZonesExplorees++;
+                        zonesObjectifsExplorees++;
                     }
                 }
             }
         }
-        if (cptZonesExplorees >= Config.SEUIL_REUSSITE*corpsCeleste.getNombreZonesObjectifs()) {
-            Main.afficher("Mission réussie : " + cptZonesExplorees + " zones explorées sur " + corpsCeleste.getNombreZonesObjectifs() + " zones objectifs.");
+        if (zonesObjectifsExplorees >= Config.SEUIL_REUSSITE*corpsCeleste.getNombreZonesObjectifs()) {
+            Main.afficher("Mission réussie : " + zonesObjectifsExplorees + " zones objectifs explorées sur " + corpsCeleste.getNombreZonesObjectifs() + " zones objectifs.");
             return true;
         } else {
             for (Engin engin : engins) {
@@ -123,13 +123,12 @@ public class Mission {
 
         etat = EtatMission.TERMINEE;
         
-        this.rapport = new RapportMission(this.nom, this.dateLancement, this.corpsCeleste.getNom(), nbreZonesExplorees, nbreEchantillons, interetTotal, reussite, budget);
+        this.rapport = new RapportMission(this.nom, this.dateLancement, this.corpsCeleste.getNom(), corpsCeleste.getNombreZonesObjectifs(), nbreZonesExplorees, zonesObjectifsExplorees, nbreEchantillons, interetTotal, reussite, budget);
         Main.afficher("Mission \"" + nom + "\" terminée : " + (reussite ? "réussite." : "échec."));
         Main.afficher("Bilan : " + nbreZonesExplorees + " zones explorées sur "
                 + corpsCeleste.getNombreZonesObjectifs() + " zones objectifs, "
                 + nbreEchantillons + " échantillons, intérêt scientifique total de "
                 + interetTotal + ", budget de " + budget + ".");
-        // quand on appelle terminerMission(...), il faudra aussi appeler depotRapports.enregistrer(mission.getRapport()); pour l'enregistrer dans la bd
     }
 
     public synchronized RapportMission getRapport() { // synchronized permet d'éviter les bugs lors de la consultation de l'état/récupération du rapport par plusieurs thread en même temps

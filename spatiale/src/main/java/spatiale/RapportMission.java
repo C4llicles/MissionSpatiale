@@ -25,7 +25,9 @@ public class RapportMission {
     @Column(nullable = false)
     private String nomCorpsCeleste;
 
+    private int nbreZonesObjectives;
     private int nbreZonesExplorees;
+    private int nbreZonesObjectifsExplorees;
     private int nbreEchantillons;
     private int interetScientifiqueTotal;
     private boolean reussite;
@@ -33,11 +35,13 @@ public class RapportMission {
 
     public RapportMission() {} // constructeur vide requis par JPA
 
-    public RapportMission(String nomMission, LocalDate date, String nomCorpsCeleste, int nbreZonesExplorees, int nbreEchantillons, int interetScientifiqueTotal, boolean reussite, int budget) {
+    public RapportMission(String nomMission, LocalDate date, String nomCorpsCeleste, int nbreZonesObjectives, int nbreZonesExplorees, int nbreZonesObjectifsExplorees, int nbreEchantillons, int interetScientifiqueTotal, boolean reussite, int budget) {
         this.nomMission = nomMission;
         this.date = date;
         this.nomCorpsCeleste = nomCorpsCeleste;
+        this.nbreZonesObjectives = nbreZonesObjectives;
         this.nbreZonesExplorees = nbreZonesExplorees;
+        this.nbreZonesObjectifsExplorees = nbreZonesObjectifsExplorees;
         this.nbreEchantillons = nbreEchantillons;
         this.interetScientifiqueTotal = interetScientifiqueTotal;
         this.reussite = reussite;
@@ -58,6 +62,10 @@ public class RapportMission {
 
     public String getNomCorpsCeleste() {
         return nomCorpsCeleste;
+    }
+
+    public int getNbreZonesObjectives() {
+        return nbreZonesObjectives;
     }
 
     public int getNbreZonesExplorees() {
@@ -82,7 +90,7 @@ public class RapportMission {
 
     @Override
     public String toString() {
-        String buf = ("Mission \"" + nomMission + "\"\n" + date + "\nDestination : " + nomCorpsCeleste + "\nZones explorées : " + nbreZonesExplorees + "\nNombre d'échantillons collectés : " + nbreEchantillons + "\nBudget : " + budget + "\n");
+        String buf = ("Mission \"" + nomMission + "\"\n" + date + "\nDestination : " + nomCorpsCeleste + "\nNombre de zones objectifs du corps celeste : " + nbreZonesObjectives + "\nZones explorées (cartographiées) au total : " + nbreZonesExplorees + "\nNombre de zones prélevées : " + nbreEchantillons + "\nDont zones objectifs : " + nbreZonesObjectifsExplorees + "\nBudget : " + budget + "\n");
         if (reussite) buf += ("Réussie");
         else buf+= ("Échouée");
         return buf;

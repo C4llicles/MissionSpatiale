@@ -37,19 +37,16 @@ public class Mission {
         engins = newEngins;
     }
 // getLongueurMax()
-    public void genererZonesObjectifs(int lon, int larg, Random random, CorpsCeleste corpsCeleste) {
-        if (lon < 1 || lon > corpsCeleste.getLongueurMax() || larg < 1 || larg > corpsCeleste.getLargeurMax()) {
-            throw new IllegalArgumentException("La longueur doit être entre 1 et " + corpsCeleste.getLongueurMax() + ", la largeur entre 1 et " + corpsCeleste.getLargeurMax());
-        }
-        int minZonesObjectifs = (int)(0.25 * (lon * larg)); // 25% des zones
-        int maxZonesObjectifs = (int)(0.75 * (lon * larg)); // 75% des zones
+    public void genererZonesObjectifs(Random random, CorpsCeleste corpsCeleste) {
+        int minZonesObjectifs = (int)(0.25 * (corpsCeleste.getLongueur() * corpsCeleste.getLargeur())); // 25% des zones
+        int maxZonesObjectifs = (int)(0.75 * (corpsCeleste.getLongueur() * corpsCeleste.getLargeur())); // 75% des zones
         corpsCeleste.setNombreZonesObjectifs(
                 random.nextInt(maxZonesObjectifs - minZonesObjectifs + 1) + minZonesObjectifs);
         for (int i = 0; i < corpsCeleste.getNombreZonesObjectifs(); i++) {
             int x, y;
             do {
-                x = random.nextInt(lon);
-                y = random.nextInt(larg);
+                x = random.nextInt(corpsCeleste.getLongueur());
+                y = random.nextInt(corpsCeleste.getLargeur());
             } while (corpsCeleste.getCarte()[x][y].isObjectif()); // on s'assure que la zone n'est pas déjà un objectif
             corpsCeleste.getCarte()[x][y].setObjectif(true);
             

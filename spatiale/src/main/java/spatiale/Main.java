@@ -67,7 +67,7 @@ public class Main {
                         piloteDrone2),
                 engins);
 
-        mission.genererZonesObjectifs(mars.getLongueur(), mars.getLargeur(), random, mars);
+        mission.genererZonesObjectifs(random, mars);
         
         afficher("Démarrage de la mission \"" + nomMission + "\".");
         mission.demarrerMission();

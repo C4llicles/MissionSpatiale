@@ -17,7 +17,7 @@ enum EtatMission {
 // dans ce cas on pourra supprimer volatile quand on crée l'attribut etat mais on peut le laisser aussi, better safe than sorry
 
 public class Mission {
-    private static int id;
+    private final int id;
     private String nom;
     private CorpsCeleste corpsCeleste;
     private LocalDate dateLancement;
@@ -125,7 +125,7 @@ public class Mission {
 
         etat = EtatMission.TERMINEE;
         
-        this.rapport = new RapportMission(this.nom, this.dateLancement, this.corpsCeleste.getNom(), corpsCeleste.getNombreZonesObjectifs(), nbreZonesExplorees, zonesObjectifsExplorees, nbreEchantillons, interetTotal, reussite, budget);
+        this.rapport = new RapportMission(this.nom, this.dateLancement, this.corpsCeleste.getNom(), corpsCeleste.getLongueur()*corpsCeleste.getLargeur() , corpsCeleste.getNombreZonesObjectifs(), nbreZonesExplorees, zonesObjectifsExplorees, nbreEchantillons, interetTotal, reussite, budget);
         Main.afficher("Mission \"" + nom + "\" terminée : " + (reussite ? "réussite." : "échec."));
         Main.afficher("Bilan : " + nbreZonesExplorees + " zones explorées sur "
                 + corpsCeleste.getNombreZonesObjectifs() + " zones objectifs, "
@@ -157,6 +157,19 @@ public class Mission {
 
         // Démarrage de la mission
         etat = EtatMission.EN_COURS;
+
+        for (Operateur op : operateurs) {
+            op.setMissionEnCours(true);
+            for (Cadet cadet : op.getCadetsSousTutelle()) {
+                cadet.setMissionEnCours(true);
+            }
+        }
+        directeur.incrementerMissionsEnCours();
+        for (Engin engin : engins) {
+            engin.setEtat(Etat.EnMission);
+            engin.assignerMission(id);
+        }
+
         java.time.Instant startTime = java.time.Instant.now();
         java.time.Instant tempsFin = startTime.plusMillis((corpsCeleste.getNombreZonesObjectifs() * Config.TEMPS_PAR_ZONE) / engins.size());
         while (java.time.Instant.now().isBefore(tempsFin)) {
@@ -185,7 +198,7 @@ public class Mission {
                                 }
                             }
                             if (!positionsDisponibles.isEmpty()) {
-                                List<Integer> newPosition = positionsDisponibles.get(new Random().nextInt(positionsDisponibles.size()));
+                                List<Integer> newPosition = positionsDisponibles.get(Config.random.nextInt(positionsDisponibles.size()));
                                 if (engin.deplacer(newPosition, id, corpsCeleste)
                                         && engin.getEtat() != Etat.Detruit
                                         && engin.getEtat() != Etat.Panne) {
@@ -208,7 +221,7 @@ public class Mission {
                                 }
                             }
                             if (!positionsDisponibles.isEmpty()) {
-                                List<Integer> newPosition = positionsDisponibles.get(new Random().nextInt(positionsDisponibles.size()));
+                                List<Integer> newPosition = positionsDisponibles.get(Config.random.nextInt(positionsDisponibles.size()));
                                 if (engin.deplacer(newPosition, id, corpsCeleste)
                                         && engin.getEtat() != Etat.Detruit
                                         && engin.getEtat() != Etat.Panne) {

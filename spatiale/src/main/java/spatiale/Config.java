@@ -1,7 +1,10 @@
 package spatiale;
 
+import java.util.Random;
+
 public class Config {
     public static final double SEUIL_REUSSITE = 0.7;
-    public static volatile boolean AFFICHER_MESSAGES = true;
-    public static final int TEMPS_PAR_ZONE = 200; // en millisecondes
+    public static volatile boolean AFFICHER_MESSAGES = false;
+    public static final int TEMPS_PAR_ZONE = 20; // en millisecondes
+    public static final Random random = new Random(123456789);
 }

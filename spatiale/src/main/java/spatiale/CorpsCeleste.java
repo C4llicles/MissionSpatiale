@@ -54,7 +54,7 @@ public class CorpsCeleste {
         this.nom = nom;
         this.longueur = longueur;
         this.largeur = largeur;
-        this.typeMonde = TypeMonde.values()[(int) (Math.random() * TypeMonde.values().length)];
+        this.typeMonde = TypeMonde.values()[Config.random.nextInt(TypeMonde.values().length)];
         creerCarte();
     }
 
@@ -62,17 +62,17 @@ public class CorpsCeleste {
         this.id = id;
         this.nom = nom;
         this.typeMonde = typeMonde;
-        this.longueur = (int) (Math.random() * LONGUEUR_MAX) + 1;
-        this.largeur = (int) (Math.random() * LARGEUR_MAX) + 1;
+        this.longueur = Config.random.nextInt(LONGUEUR_MAX) + 1;
+        this.largeur = Config.random.nextInt(LARGEUR_MAX) + 1;
         creerCarte();
     }
 
     public CorpsCeleste(int id, String nom) {
         this.id = id;
         this.nom = nom;
-        this.typeMonde = TypeMonde.values()[(int) (Math.random() * TypeMonde.values().length)];
-        this.longueur = (int) (Math.random() * LONGUEUR_MAX) + 1;
-        this.largeur = (int) (Math.random() * LARGEUR_MAX) + 1;
+        this.typeMonde = TypeMonde.values()[Config.random.nextInt(TypeMonde.values().length)];
+        this.longueur = Config.random.nextInt(LONGUEUR_MAX) + 1;
+        this.largeur = Config.random.nextInt(LARGEUR_MAX) + 1;
         creerCarte();
     }
 
@@ -140,8 +140,8 @@ public class CorpsCeleste {
         carte = new Zone[longueur][largeur];
         for (int i = 0; i < longueur; i++) {
             for (int j = 0 ; j < largeur; j++) {
-                TypeTerrain typeTerrain = TypeTerrain.values()[(int) (Math.random() * TypeTerrain.values().length)];
-                int interet = (int) (Math.random() * 11);
+                TypeTerrain typeTerrain = TypeTerrain.values()[Config.random.nextInt(TypeTerrain.values().length)];
+                int interet = Config.random.nextInt(11);
                 boolean preleve = false;
                 boolean cartographie = false;
                 carte[i][j] = new Zone(typeTerrain, interet, preleve, cartographie);
@@ -149,7 +149,7 @@ public class CorpsCeleste {
         }
         for (int i = 0; i < longueur; i++) {
             for (int j = 0 ; j < largeur; j++) {
-                if (Math.random() < 0.05) { // 5% de chance qu'une zone soit à risque
+                if (Config.random.nextDouble() < 0.05) { // 5% de chance qu'une zone soit à risque
                     carte[i][j].aRisque = true;
                 }
             }

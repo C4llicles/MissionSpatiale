@@ -2,22 +2,28 @@ package spatiale;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.ExecutionException;
 
-import spatiale.Engin.Etat;
 import spatiale.Operateur.Competence;
 
 public class Main {
-    public static void main(String[] args) {
-        int missionId = 1;
-        Random random = new Random();
+    public static void main(String[] args) throws InterruptedException, ExecutionException {
 
+        ExecutorService executor = Executors.newSingleThreadExecutor();
         DepotRapports depot = new DepotRapports();
 
-        CorpsCeleste mars = new CorpsCeleste(missionId, "Mars", 5, 5, TypeMonde.ROCHEUSE);
 
+        CorpsCeleste mars = new CorpsCeleste(1, "Mars", 5, 5, TypeMonde.ROCHEUSE);
+        CorpsCeleste lune = new CorpsCeleste(2, "Lune", 3, 3, TypeMonde.LUNE);
+        CorpsCeleste titan = new CorpsCeleste(3, "Titan", 10, 10, TypeMonde.GAZEUSE);
+        
+        
         Directeur directeur = new Directeur("Martin", "Alex", Personne.Genre.Autre, "0000000000");
+        
         Operateur operateur = new Operateur(
                 "Durand", "Camille", Personne.Genre.Autre, "0000000000",
                 Set.of(Competence.PILOTAGE_ROVER, Competence.GEOLOGIE));
@@ -36,26 +42,55 @@ public class Main {
         Operateur piloteDrone2 = new Operateur(
                 "Garcia", "Noah", Personne.Genre.Homme, "0000000000",
                 Set.of(Competence.PILOTAGE_DRONE, Competence.GEOLOGIE));
+        Operateur piloteRoverLune = new Operateur(
+                "Robert", "Alice", Personne.Genre.Femme, "0000000000",
+                Set.of(Competence.PILOTAGE_ROVER, Competence.GEOLOGIE));
+        Operateur piloteDroneLune = new Operateur(
+                "Fournier", "Theo", Personne.Genre.Homme, "0000000000",
+                Set.of(Competence.PILOTAGE_DRONE, Competence.TELECOMMUNICATIONS));
+        Operateur maintenanceLune = new Operateur(
+                "Girard", "Lea", Personne.Genre.Femme, "0000000000",
+                Set.of(Competence.MAINTENANCE, Competence.ENERGIE));
+        Operateur piloteRoverTitan = new Operateur(
+                "Mercier", "Paul", Personne.Genre.Homme, "0000000000",
+                Set.of(Competence.PILOTAGE_ROVER, Competence.ENERGIE));
+        Operateur piloteDroneTitan = new Operateur(
+                "Blanc", "Jade", Personne.Genre.Femme, "0000000000",
+                Set.of(Competence.PILOTAGE_DRONE, Competence.GEOLOGIE));
+        Operateur maintenanceTitan = new Operateur(
+                "Guerin", "Louis", Personne.Genre.Homme, "0000000000",
+                Set.of(Competence.MAINTENANCE, Competence.TELECOMMUNICATIONS));
 
+        new Cadet("Muller", "Chloe", Personne.Genre.Femme, "0000000000", piloteRoverTitan);
+        new Cadet("Henry", "Adam", Personne.Genre.Homme, "0000000000", maintenanceTitan);
+        new Cadet("Bonnet", "Hugo", Personne.Genre.Homme, "0000000000", piloteRoverLune);
+        new Cadet("Lambert", "Nina", Personne.Genre.Femme, "0000000000", maintenanceLune);
         new Cadet("Petit", "Emma", Personne.Genre.Femme, "0000000000", operateur);
         new Cadet("Rousseau", "Maxime", Personne.Genre.Homme, "0000000000", operateurMaintenance);
 
-        List<Engin> engins = List.of(
+
+        List<Engin> enginsMission1 = List.of(
                 new Rover(1, "Rover_s100"),
                 new Rover(2, "Rover_a550"),
                 new Rover(3, "Rover_7200"),
                 new Drone(4, "Drone_a10"),
                 new Drone(5, "Drone_s50"));
-        for (int i = 0; i < engins.size(); i++) {
-            Engin engin = engins.get(i);
-            engin.setPosition(List.of(i, 0));
-            engin.assignerMission(missionId);
-            engin.setEtat(Etat.EnMission);
-        }
+
+        List<Engin> enginsMission2 = List.of(
+                new Rover(6, "Rover_lunaire_1"),
+                new Rover(7, "Rover_lunaire_2"),
+                new Drone(8, "Drone_lunaire_1"),
+                new Drone(9, "Drone_lunaire_2"));
+
+        List<Engin> enginsMission3 = List.of(
+                new Rover(10, "Rover_titan_1"),
+                new Rover(11, "Rover_titan_2"),
+                new Drone(12, "Drone_titan_1"),
+                new Drone(13, "Drone_titan_2"));
 
         String nomMission = "Exploration de Mars";
-        Mission mission = new Mission(
-                missionId,
+        Mission mission1 = new Mission(
+                1,
                 nomMission,
                 mars,
                 LocalDate.now(),
@@ -68,25 +103,75 @@ public class Main {
                         operateurMaintenance,
                         piloteDrone,
                         piloteDrone2),
-                engins);
+                enginsMission1);
 
-        mission.genererZonesObjectifs(random, mars);
+        Future<?> mission1Future = executor.submit(() -> {
+                mission1.genererZonesObjectifs(Config.random, mars);
+
+                afficher("Démarrage de la mission \"" + nomMission + "\".");
+                mission1.demarrerMission();
+
+                depot.enregistrer(mission1.getRapport());});
+
+        Mission mission2 = new Mission(
+                2,
+                "Exploration de la Lune",
+                lune,
+                LocalDate.now(),
+                80_000,
+                directeur,
+                List.of(
+                        piloteRoverLune,
+                        piloteDroneLune,
+                        maintenanceLune),
+                enginsMission2);
+
+
+        Future<?> mission2Future = executor.submit(() -> {
+                mission2.genererZonesObjectifs(Config.random, lune);
+
+                afficher("Démarrage de la mission \"Exploration de la Lune\".");
+                mission2.demarrerMission();
+
+                depot.enregistrer(mission2.getRapport());});
+
+        Mission mission3 = new Mission(
+                3,
+                "Exploration de Titan",
+                titan,
+                LocalDate.now(),
+                120_000,
+                directeur,
+                List.of(piloteRoverTitan,
+                        piloteDroneTitan,
+                        maintenanceTitan),
+                enginsMission3);
+
+
+        Future<?> mission3Future = executor.submit(() -> {
+                mission3.genererZonesObjectifs(Config.random, titan);
+
+                afficher("Démarrage de la mission \"Exploration de Titan\".");
+                mission3.demarrerMission();
+
+                depot.enregistrer(mission3.getRapport());});
+
         
-        afficher("Démarrage de la mission \"" + nomMission + "\".");
-        mission.demarrerMission();
-        
-        depot.enregistrer(mission.getRapport());
+        mission1Future.get();
+        mission2Future.get();
+        mission3Future.get();
+        executor.shutdown();
+
         for (RapportMission rap : depot.trouverTousLesRapports()) {
-                System.out.println();
-                System.out.println(rap);
+            System.out.println();
+            System.out.println(rap);
         }
         depot.close();
     }
 
     public static void afficher(String message) {
-        if (!Config.AFFICHER_MESSAGES) {
-            throw new IllegalStateException(message);
+        if (Config.AFFICHER_MESSAGES) {
+            System.out.println(message);
         }
-        System.out.println(message);
     }
 }

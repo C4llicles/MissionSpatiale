@@ -34,7 +34,7 @@ abstract class Engin {
     }
 
     public Engin(int id, String nom, Etat etat, StrategieExploration strategieExploration) {
-        this(id, nom, etat, List.of(-1, -1), strategieExploration);
+        this(id, nom, etat, List.of(0, 0), strategieExploration);
     }
 
     public void setNom(String nom) {
@@ -168,7 +168,7 @@ abstract class Engin {
     }
 
     public void panneAleatoire() {
-        if (Math.random() < 0.025) { // 10% de chance de tomber en panne
+        if (Config.random.nextDouble() < 0.025) { // 10% de chance de tomber en panne
             this.etat = Etat.Panne;
             Main.afficher("L'engin est tombé en panne.");
         }

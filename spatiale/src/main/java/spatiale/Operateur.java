@@ -1,17 +1,23 @@
 package spatiale;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
 
-enum Competence {
-    PILOTAGE_ROVER,
-    PILOTAGE_DRONE,
-    GEOLOGIE,
-    TELECOMMUNICATIONS,
-    ENERGIE,
-    MAINTENANCE // une compétence qui permet de réparer un engin
-}
+
 
 public class Operateur extends Personne {
+
+    public enum Competence {
+        PILOTAGE_ROVER,
+        PILOTAGE_DRONE,
+        GEOLOGIE,
+        TELECOMMUNICATIONS,
+        ENERGIE,
+        MAINTENANCE // une compétence qui permet de réparer un engin
+    }
+
     private EnumSet<Competence> competences;
     private boolean missionEnCours;
     private List<Cadet> cadetsSousTutelle;

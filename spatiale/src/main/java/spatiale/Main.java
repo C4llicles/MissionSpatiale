@@ -5,6 +5,9 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
+import spatiale.Engin.Etat;
+import spatiale.Operateur.Competence;
+
 public class Main {
     public static void main(String[] args) {
         int missionId = 1;
@@ -38,11 +41,11 @@ public class Main {
         new Cadet("Rousseau", "Maxime", Personne.Genre.Homme, "0000000000", operateurMaintenance);
 
         List<Engin> engins = List.of(
-                new Rover(1, 1),
-                new Rover(2, 2),
-                new Rover(3, 3),
-                new Drone(4, 4),
-                new Drone(5, 5));
+                new Rover(1, "Rover_s100"),
+                new Rover(2, "Rover_a550"),
+                new Rover(3, "Rover_7200"),
+                new Drone(4, "Drone_a10"),
+                new Drone(5, "Drone_s50"));
         for (int i = 0; i < engins.size(); i++) {
             Engin engin = engins.get(i);
             engin.setPosition(List.of(i, 0));

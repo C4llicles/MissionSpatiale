@@ -2,28 +2,30 @@ package spatiale;
 
 import java.util.List;
 
-enum Etat {
-    Disponible,
-    EnMission,
-    Detruit,
-    Panne
-}
-
-enum TypeDeplacement {
-    AERIEN,
-    TERRESTRE
-}
+import spatiale.Operateur.Competence;
 
 abstract class Engin {
+    public enum Etat {
+        Disponible,
+        EnMission,
+        Detruit,
+        Panne
+    }
+
+    public enum TypeDeplacement {
+        AERIEN,
+        TERRESTRE
+    }
+
     private final int id;
-    private int nom;
+    private String nom;
     private Etat etat;
     private List<Integer> position;
     public int idMission;
     private final StrategieExploration strategieExploration;
     private TypeDeplacement typeDeplacement;
 
-    public Engin(int id, int nom, Etat etat,  List<Integer> position, StrategieExploration strategieExploration) {
+    public Engin(int id, String nom, Etat etat,  List<Integer> position, StrategieExploration strategieExploration) {
         this.id = id;
         this.nom = nom;
         this.etat = etat;
@@ -31,11 +33,11 @@ abstract class Engin {
         this.strategieExploration = java.util.Objects.requireNonNull(strategieExploration);
     }
 
-    public Engin(int id, int nom, Etat etat, StrategieExploration strategieExploration) {
+    public Engin(int id, String nom, Etat etat, StrategieExploration strategieExploration) {
         this(id, nom, etat, List.of(-1, -1), strategieExploration);
     }
 
-    public void setNom(int nom) {
+    public void setNom(String nom) {
         this.nom = nom;
     }
 
@@ -59,7 +61,7 @@ abstract class Engin {
         return id;
     }
 
-    public int getNom() {
+    public String getNom() {
         return nom;
     }
 

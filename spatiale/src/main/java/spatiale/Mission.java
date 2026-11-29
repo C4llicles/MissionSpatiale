@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+import spatiale.Engin.Etat;
+
 enum EtatMission {
     PLANIFIEE,
     EN_COURS,
@@ -159,7 +161,7 @@ public class Mission {
         java.time.Instant tempsFin = startTime.plusMillis((corpsCeleste.getNombreZonesObjectifs() * Config.TEMPS_PAR_ZONE) / engins.size());
         while (java.time.Instant.now().isBefore(tempsFin)) {
             for (Operateur op : operateurs) {
-                if (op.getCompetences().contains(Competence.MAINTENANCE) && !op.getCooldownEnCours()) {
+                if (op.getCompetences().contains(Operateur.Competence.MAINTENANCE) && !op.getCooldownEnCours()) {
                     for (Engin engin : engins) {
                         if (engin.getEtat() == Etat.Panne) {
                             engin.reparer(op);
@@ -170,7 +172,7 @@ public class Mission {
                 }
             }
             for (Operateur op : operateurs) {
-                if (op.getCompetences().contains(Competence.PILOTAGE_ROVER) && !op.getCooldownEnCours()) {
+                if (op.getCompetences().contains(Operateur.Competence.PILOTAGE_ROVER) && !op.getCooldownEnCours()) {
                     for (Engin engin : engins) {
                         if (engin.getEtat() == Etat.EnMission && engin.getStrategieExploration() instanceof ExplorationPrelevement) {
                             List<List<Integer>> positionsDisponibles = new ArrayList<>();
@@ -194,7 +196,7 @@ public class Mission {
                             break;
                         }
                     }
-                } else if (op.getCompetences().contains(Competence.PILOTAGE_DRONE) && !op.getCooldownEnCours()) {
+                } else if (op.getCompetences().contains(Operateur.Competence.PILOTAGE_DRONE) && !op.getCooldownEnCours()) {
                     for (Engin engin : engins) {
                         if (engin.getEtat() == Etat.EnMission && engin.getStrategieExploration() instanceof ExplorationCartographie) {
                             List<List<Integer>> positionsDisponibles = new ArrayList<>();

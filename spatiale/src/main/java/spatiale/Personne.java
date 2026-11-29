@@ -2,12 +2,12 @@ package spatiale;
 
 import java.util.concurrent.atomic.AtomicLong;
 
-abstract class Personne {
+public abstract class Personne {
     public enum Genre {
         Femme,
         Homme,
         Autre
-    }
+    } // mettre cet enum en déhors de la classe ?
 
     private static final AtomicLong COMPTEUR = new AtomicLong(0);
     

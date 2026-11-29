@@ -13,7 +13,7 @@ import spatiale.Operateur.Competence;
 public class Main {
     public static void main(String[] args) throws InterruptedException, ExecutionException {
 
-        ExecutorService executor = Executors.newSingleThreadExecutor();
+        ExecutorService executor = Executors.newFixedThreadPool(Config.MISSIONS_SIMULTANEES_MAX);
         DepotRapports depot = new DepotRapports();
 
 
@@ -156,10 +156,14 @@ public class Main {
                 depot.enregistrer(mission3.getRapport());});
 
         
-        mission1Future.get();
-        mission2Future.get();
-        mission3Future.get();
-        executor.shutdown();
+        try {
+            List<Future<?>> futures = List.of(mission1Future, mission2Future, mission3Future);
+            for (Future<?> future : futures) {
+                future.get();
+            }
+        } finally {
+            executor.shutdown();
+        }
 
         for (RapportMission rap : depot.trouverTousLesRapports()) {
             System.out.println();

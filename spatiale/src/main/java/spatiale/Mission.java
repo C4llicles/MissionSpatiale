@@ -56,6 +56,15 @@ public class Mission {
             }
         }
     }
+
+    public int getId() {
+        return id;
+    }
+
+    public LocalDate getDateLancement() {
+        return dateLancement;
+    }
+
 // getLongueurMax()
     public void genererZonesObjectifs(Random random, CorpsCeleste corpsCeleste) {
         int minZonesObjectifs = (int)(0.25 * (corpsCeleste.getLongueur() * corpsCeleste.getLargeur())); // 25% des zones

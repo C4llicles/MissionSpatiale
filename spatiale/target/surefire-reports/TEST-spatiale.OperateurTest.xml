@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report-3.0.xsd" version="3.0" name="spatiale.OperateurTest" time="0.017" tests="5" errors="0" skipped="0" failures="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report-3.0.xsd" version="3.0" name="spatiale.OperateurTest" time="0.002" tests="2" errors="0" skipped="0" failures="0">
   <properties>
     <property name="java.specification.version" value="25"/>
     <property name="sun.jnu.encoding" value="UTF-8"/>
@@ -12,7 +12,7 @@
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="US"/>
     <property name="sun.boot.library.path" value="/usr/lib/jvm/java-25-openjdk/lib"/>
-    <property name="sun.java.command" value="/mnt/c/Users/Eliot/Documents/Kod/POO/MissionSpatiale/spatiale/target/surefire/surefirebooter-20261129192019458_3.jar /mnt/c/Users/Eliot/Documents/Kod/POO/MissionSpatiale/spatiale/target/surefire 2026-11-29T19-20-19_345-jvmRun1 surefire-20261129192019458_1tmp surefire_0-20261129192019458_2tmp"/>
+    <property name="sun.java.command" value="/mnt/c/Users/Eliot/Documents/Kod/POO/MissionSpatiale/spatiale/target/surefire/surefirebooter-20261130151749767_3.jar /mnt/c/Users/Eliot/Documents/Kod/POO/MissionSpatiale/spatiale/target/surefire 2026-11-30T15-17-49_652-jvmRun1 surefire-20261130151749767_1tmp surefire_0-20261130151749767_2tmp"/>
     <property name="jdk.debug" value="release"/>
     <property name="surefire.test.class.path" value="/mnt/c/Users/Eliot/Documents/Kod/POO/MissionSpatiale/spatiale/target/test-classes:/mnt/c/Users/Eliot/Documents/Kod/POO/MissionSpatiale/spatiale/target/classes:/home/Lenine/.m2/repository/org/hibernate/orm/hibernate-core/7.2.25.Final/hibernate-core-7.2.25.Final.jar:/home/Lenine/.m2/repository/jakarta/transaction/jakarta.transaction-api/2.0.1/jakarta.transaction-api-2.0.1.jar:/home/Lenine/.m2/repository/org/jboss/logging/jboss-logging/3.6.1.Final/jboss-logging-3.6.1.Final.jar:/home/Lenine/.m2/repository/org/hibernate/models/hibernate-models/1.0.1/hibernate-models-1.0.1.jar:/home/Lenine/.m2/repository/com/fasterxml/classmate/1.7.1/classmate-1.7.1.jar:/home/Lenine/.m2/repository/net/bytebuddy/byte-buddy/1.17.8/byte-buddy-1.17.8.jar:/home/Lenine/.m2/repository/jakarta/xml/bind/jakarta.xml.bind-api/4.0.4/jakarta.xml.bind-api-4.0.4.jar:/home/Lenine/.m2/repository/jakarta/activation/jakarta.activation-api/2.1.4/jakarta.activation-api-2.1.4.jar:/home/Lenine/.m2/repository/org/glassfish/jaxb/jaxb-runtime/4.0.6/jaxb-runtime-4.0.6.jar:/home/Lenine/.m2/repository/org/glassfish/jaxb/jaxb-core/4.0.6/jaxb-core-4.0.6.jar:/home/Lenine/.m2/repository/org/eclipse/angus/angus-activation/2.0.3/angus-activation-2.0.3.jar:/home/Lenine/.m2/repository/org/glassfish/jaxb/txw2/4.0.6/txw2-4.0.6.jar:/home/Lenine/.m2/repository/com/sun/istack/istack-commons-runtime/4.1.2/istack-commons-runtime-4.1.2.jar:/home/Lenine/.m2/repository/jakarta/inject/jakarta.inject-api/2.0.1/jakarta.inject-api-2.0.1.jar:/home/Lenine/.m2/repository/org/antlr/antlr4-runtime/4.13.2/antlr4-runtime-4.13.2.jar:/home/Lenine/.m2/repository/jakarta/persistence/jakarta.persistence-api/3.2.0/jakarta.persistence-api-3.2.0.jar:/home/Lenine/.m2/repository/com/h2database/h2/2.5.252/h2-2.5.252.jar:/home/Lenine/.m2/repository/org/junit/jupiter/junit-jupiter/5.10.2/junit-jupiter-5.10.2.jar:/home/Lenine/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.10.2/junit-jupiter-api-5.10.2.jar:/home/Lenine/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/home/Lenine/.m2/repository/org/junit/platform/junit-platform-commons/1.10.2/junit-platform-commons-1.10.2.jar:/home/Lenine/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/home/Lenine/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.10.2/junit-jupiter-params-5.10.2.jar:/home/Lenine/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.10.2/junit-jupiter-engine-5.10.2.jar:/home/Lenine/.m2/repository/org/junit/platform/junit-platform-engine/1.10.2/junit-platform-engine-1.10.2.jar:"/>
     <property name="sun.cpu.endian" value="little"/>
@@ -27,7 +27,7 @@
     <property name="line.separator" value="&#10;"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
-    <property name="surefire.real.class.path" value="/mnt/c/Users/Eliot/Documents/Kod/POO/MissionSpatiale/spatiale/target/surefire/surefirebooter-20261129192019458_3.jar"/>
+    <property name="surefire.real.class.path" value="/mnt/c/Users/Eliot/Documents/Kod/POO/MissionSpatiale/spatiale/target/surefire/surefirebooter-20261130151749767_3.jar"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="java.runtime.version" value="25.0.5+8"/>
     <property name="user.name" value="Lenine"/>
@@ -55,9 +55,6 @@
     <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
     <property name="java.class.version" value="69.0"/>
   </properties>
-  <testcase name="unEnginNePeutEtreAffecteQuAUnOperateurEtLesAssociationsPeuventEtreLiberees" classname="spatiale.OperateurTest" time="0.008"/>
-  <testcase name="operateurNePeutPasAvoirDeuxCompetencesDePilotageDifferentes" classname="spatiale.OperateurTest" time="0.002"/>
-  <testcase name="unOperateurNePeutPasPiloterUnTypeDEnginNonCompatible" classname="spatiale.OperateurTest" time="0.001"/>
-  <testcase name="operateurAvecPlusDeTroisCompetencesEstRefuse" classname="spatiale.OperateurTest" time="0.001"/>
-  <testcase name="associationEstBidirectionnelleEtUnOperateurNePeutPiloterQuUnEngin" classname="spatiale.OperateurTest" time="0.001"/>
+  <testcase name="operateurNePeutPasAvoirDeuxCompetencesDePilotageDifferentes" classname="spatiale.OperateurTest" time="0.001"/>
+  <testcase name="operateurAvecPlusDeTroisCompetencesEstRefuse" classname="spatiale.OperateurTest" time="0.0"/>
 </testsuite>

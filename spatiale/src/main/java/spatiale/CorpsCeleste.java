@@ -1,26 +1,25 @@
 package spatiale;
 
-enum TypeMonde {
-    /*
-     * Enumération des types de mondes possibles.
-     * Un seul type de monde pour le moment, mais cette énumération permet d'ajouter facilement de nouveaux types de mondes à l'avenir.
-     */
-    ROCHEUSE,
-    GAZEUSE,
-    LUNE
-}
-
-enum TypeTerrain {
-    Plaine,
-    Cratere,
-    Falaise,
-    Ocean,
-    Glace,
-    Desert
-}
 
 
 public class CorpsCeleste {
+
+    public enum TypeMonde {
+        /*
+        * Enumération des types de mondes possibles.
+        */
+        ROCHEUSE,
+        GAZEUSE,
+        LUNE
+    }
+
+    public enum TypeTerrain {
+        Plaine,
+        Cratere,
+        Falaise,
+        Desert
+    }
+
     private static final int LONGUEUR_MAX = 10;
     private static final int LARGEUR_MAX = 10;
     private int id;

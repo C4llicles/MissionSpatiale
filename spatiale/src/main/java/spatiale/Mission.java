@@ -1,17 +1,12 @@
 package spatiale;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
 import spatiale.Engin.Etat;
-
-enum EtatMission {
-    PLANIFIEE,
-    EN_COURS,
-    TERMINEE
-}
 
 // s'il nous faudra un getEtat(), il faut le faire en synchronized (comme getRapport()) pour éviter les bugs si jamais ya un thread qui veut le récupérer quand un autre thread est en train de le changer
 // dans ce cas on pourra supprimer volatile quand on crée l'attribut etat mais on peut le laisser aussi, better safe than sorry
@@ -20,20 +15,27 @@ public class Mission {
     private final int id;
     private String nom;
     private CorpsCeleste corpsCeleste;
-    private LocalDate dateLancement;
+    private LocalTime heureLancement;
     private int budget;
     private Directeur directeur;
     private List<Operateur> operateurs;
     private List<Engin> engins;
+    private List<Zone.TypeEchantillon> echantillonsPreleves = new ArrayList<>();
     private volatile EtatMission etat = EtatMission.PLANIFIEE; // volatile pour que le programme puisse consulter l'état pendant la simulation
     private RapportMission rapport;
     private int zonesObjectifsExplorees = 0; // sera affiché dans le rapport
 
-    public Mission(int newId, String newNom, CorpsCeleste newCorpsCeleste, LocalDate newDate, int newBudget, Directeur newDirecteur, List<Operateur> newOperateurs, List<Engin>newEngins) {
+    public enum EtatMission {
+        PLANIFIEE,
+        EN_COURS,
+        TERMINEE
+    }
+
+    public Mission(int newId, String newNom, CorpsCeleste newCorpsCeleste, LocalTime newHeure, int newBudget, Directeur newDirecteur, List<Operateur> newOperateurs, List<Engin>newEngins) {
         id = newId;
         nom = newNom;
         corpsCeleste = newCorpsCeleste;
-        dateLancement = newDate;
+        heureLancement = newHeure;
         budget = newBudget;
         directeur = newDirecteur;
         operateurs = newOperateurs;
@@ -61,11 +63,37 @@ public class Mission {
         return id;
     }
 
-    public LocalDate getDateLancement() {
-        return dateLancement;
+    public String getNom() {
+        return nom;
     }
 
-// getLongueurMax()
+    public int getBudget() {
+        return budget;
+    }
+
+    public EtatMission getEtat() {
+        return etat;
+    }
+
+    public LocalTime getHeureLancement() {
+        return heureLancement;
+    }
+
+    public void listNombreEchantillonsPreleves() {
+        System.out.println("Échantillons prélevés :");
+        for (Zone.TypeEchantillon typeEchantillon : Zone.TypeEchantillon.values()) {
+            int compteurEchantillon = 0;
+            for (int i = 0; i < echantillonsPreleves.size(); i++) {
+                if (echantillonsPreleves.get(i) == typeEchantillon) {
+                    compteurEchantillon++;
+                }
+            }
+            System.out.println("  - " + typeEchantillon + " : " + compteurEchantillon);
+        }
+            
+    }
+        
+
     public void genererZonesObjectifs(Random random, CorpsCeleste corpsCeleste) {
         int minZonesObjectifs = (int)(0.25 * (corpsCeleste.getLongueur() * corpsCeleste.getLargeur())); // 25% des zones
         int maxZonesObjectifs = (int)(0.75 * (corpsCeleste.getLongueur() * corpsCeleste.getLargeur())); // 75% des zones
@@ -153,7 +181,7 @@ public class Mission {
 
         etat = EtatMission.TERMINEE;
         
-        this.rapport = new RapportMission(this.nom, this.dateLancement, this.corpsCeleste.getNom(), corpsCeleste.getLongueur()*corpsCeleste.getLargeur() , corpsCeleste.getNombreZonesObjectifs(), nbreZonesExplorees, zonesObjectifsExplorees, nbreEchantillons, interetTotal, reussite, budget);
+        this.rapport = new RapportMission(this.nom, this.heureLancement, this.corpsCeleste.getNom(), corpsCeleste.getLongueur()*corpsCeleste.getLargeur() , corpsCeleste.getNombreZonesObjectifs(), nbreZonesExplorees, zonesObjectifsExplorees, nbreEchantillons, interetTotal, reussite, budget);
         Main.afficher("Mission \"" + nom + "\" terminée : " + (reussite ? "réussite." : "échec."));
         Main.afficher("Bilan : " + nbreZonesExplorees + " zones explorées sur "
                 + corpsCeleste.getNombreZonesObjectifs() + " zones objectifs, "
@@ -166,6 +194,12 @@ public class Mission {
             throw new IllegalStateException("Mission n'est pas encore terminée, impossible de récupérer le rapport");
         }
         return rapport;
+    }
+
+    public void executerMission() {
+        genererZonesObjectifs(Config.random, corpsCeleste);
+        Main.afficher("Démarrage de la mission \"" + nom + "\".");
+        demarrerMission();
     }
 
     public void demarrerMission() {
@@ -245,6 +279,7 @@ public class Mission {
                                     && engin.getEtat() != Etat.Detruit
                                     && engin.getEtat() != Etat.Panne) {
                                 engin.explorer(corpsCeleste);
+                                echantillonsPreleves.add(corpsCeleste.getCarte()[newPosition.get(0)][newPosition.get(1)].getTypeEchantillon());
                             }
                         }
                         op.setCooldownEnCours(true);

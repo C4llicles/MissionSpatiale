@@ -201,7 +201,7 @@ abstract class Engin {
     }
 
     public void panneAleatoire() {
-        if (Config.random.nextDouble() < 0.025) { // 10% de chance de tomber en panne
+        if (Config.random.nextDouble() < Config.CHANCE_PANNE) {
             this.etat = Etat.Panne;
             Main.afficher("L'engin est tombé en panne.");
         }

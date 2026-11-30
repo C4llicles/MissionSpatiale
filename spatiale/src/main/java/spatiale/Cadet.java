@@ -33,6 +33,10 @@ public class Cadet extends Personne {
         compteurMissionsReussies++;
     }
 
+    public void setNbreMissionsReussies(int n) {
+        compteurMissionsReussies = n;
+    }
+
     public void changerTuteur(Operateur newTuteur) {
         tuteur.getCadetsSousTutelle().remove(this);
         tuteur = newTuteur;
@@ -43,8 +47,8 @@ public class Cadet extends Personne {
         if (compteurMissionsReussies < 3) {
             throw new IllegalStateException("Le cadet n'a pas encore réussi 3 missions et ne peut pas être promu.");
         }
-    tuteur.getCadetsSousTutelle().remove(this);
-    return new Operateur(getNom(), getPrenom(), getGenre(), getTelephone(), tuteur.getCompetences());
+        tuteur.getCadetsSousTutelle().remove(this);
+        return new Operateur(getNom(), getPrenom(), getGenre(), getTelephone(), tuteur.getCompetences());
     }
 
     

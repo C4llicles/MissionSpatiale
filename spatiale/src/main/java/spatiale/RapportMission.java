@@ -1,6 +1,7 @@
 package spatiale;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -20,7 +21,7 @@ public class RapportMission {
     private String nomMission;
 
     @Column(nullable = false)
-    private LocalDate date;
+    private LocalTime heure;
 
     @Column(nullable = false)
     private String nomCorpsCeleste;
@@ -36,9 +37,9 @@ public class RapportMission {
 
     public RapportMission() {} // constructeur vide requis par JPA
 
-    public RapportMission(String nomMission, LocalDate date, String nomCorpsCeleste, int tailleCarte, int nbreZonesObjectives, int nbreZonesExplorees, int nbreZonesObjectifsExplorees, int nbreEchantillons, int interetScientifiqueTotal, boolean reussite, int budget) {
+    public RapportMission(String nomMission, LocalTime heure, String nomCorpsCeleste, int tailleCarte, int nbreZonesObjectives, int nbreZonesExplorees, int nbreZonesObjectifsExplorees, int nbreEchantillons, int interetScientifiqueTotal, boolean reussite, int budget) {
         this.nomMission = nomMission;
-        this.date = date;
+        this.heure = heure;
         this.nomCorpsCeleste = nomCorpsCeleste;
         this.tailleCarte = tailleCarte;
         this.nbreZonesObjectives = nbreZonesObjectives;
@@ -58,8 +59,8 @@ public class RapportMission {
         return nomMission;
     }
 
-    public LocalDate getDate() {
-        return date;
+    public LocalTime getHeure() {
+        return heure;
     }
 
     public String getNomCorpsCeleste() {
@@ -92,7 +93,7 @@ public class RapportMission {
 
     @Override
     public String toString() {
-        String buf = ("Mission \"" + nomMission + "\"\n" + date + "\nDestination : " + nomCorpsCeleste + "\nTaille totale : " + tailleCarte + "\nNombre de zones objectifs du corps celeste : " + nbreZonesObjectives + "\nZones explorées (cartographiées) au total : " + nbreZonesExplorees + "\nNombre de zones prélevées : " + nbreEchantillons + "\nDont zones objectifs : " + nbreZonesObjectifsExplorees + "\nBudget : " + budget + "\n");
+        String buf = ("Mission \"" + nomMission + "\"\n" + heure + "\nDestination : " + nomCorpsCeleste + "\nTaille totale : " + tailleCarte + "\nNombre de zones objectifs du corps celeste : " + nbreZonesObjectives + "\nZones explorées (cartographiées) au total : " + nbreZonesExplorees + "\nNombre de zones prélevées : " + nbreEchantillons + "\nDont zones objectifs : " + nbreZonesObjectifsExplorees + "\nTaux d'exploration (Zones prélevées) de " + nomCorpsCeleste + " : " + (nbreEchantillons*100)/tailleCarte + "%\nBudget : " + budget + "\n");
         if (reussite) buf += ("Réussie");
         else buf+= ("Échouée");
         return buf;

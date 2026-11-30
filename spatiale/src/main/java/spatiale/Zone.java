@@ -1,5 +1,7 @@
 package spatiale;
 
+import spatiale.CorpsCeleste.TypeTerrain;
+
 public class Zone {
     TypeTerrain type;
     int interet; // 0-10
@@ -7,18 +9,29 @@ public class Zone {
     boolean cartographie;
     boolean objectif;
     boolean aRisque;
+    TypeEchantillon typeEchantillon;
 
-    public Zone(TypeTerrain type, int interet, boolean preleve, boolean cartographie) {
+    public enum TypeEchantillon {
+        Roche,
+        Gaz,
+        Plante,
+        Sable
+    }
+
+    public Zone(CorpsCeleste.TypeTerrain type, int interet, boolean preleve, boolean cartographie) {
         this.type = type;
         this.interet = interet;
         this.preleve = preleve;
         this.cartographie = cartographie;
         this.objectif = false;
-        
     }
 
-    public TypeTerrain getTypeTerrain() {
+    public CorpsCeleste.TypeTerrain getTypeTerrain() {
         return type;
+    }
+
+    public TypeEchantillon getTypeEchantillon() {
+        return typeEchantillon;
     }
 
     public int getInteret() {
@@ -42,7 +55,17 @@ public class Zone {
     }
 
     public void setType(TypeTerrain type) {
+
         this.type = type;
+        if (type == TypeTerrain.Plaine) {
+            this.typeEchantillon = TypeEchantillon.Plante;
+        } else if (type == TypeTerrain.Cratere) {
+            this.typeEchantillon = TypeEchantillon.Roche;
+        } else if (type == TypeTerrain.Falaise) {
+            this.typeEchantillon = TypeEchantillon.Gaz;
+        } else if (type == TypeTerrain.Desert) {
+            this.typeEchantillon = TypeEchantillon.Sable;
+        }
     }
 
     public void setInteret(int interet) {

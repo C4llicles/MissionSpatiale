@@ -1,7 +1,10 @@
 package spatiale;
 
-import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Queue;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -9,12 +12,16 @@ import java.util.concurrent.Future;
 import java.util.concurrent.ExecutionException;
 
 import spatiale.Operateur.Competence;
+import spatiale.CorpsCeleste.TypeMonde;
+import spatiale.Engin.Etat;
+import spatiale.Mission.EtatMission;
 
 public class Main {
     public static void main(String[] args) throws InterruptedException, ExecutionException {
 
         ExecutorService executor = Executors.newFixedThreadPool(Config.MISSIONS_SIMULTANEES_MAX);
         DepotRapports depot = new DepotRapports();
+        Queue<Mission> fileMissions = new ArrayDeque<>();
 
 
         CorpsCeleste mars = new CorpsCeleste(1, "Mars", 5, 5, TypeMonde.ROCHEUSE);
@@ -92,7 +99,7 @@ public class Main {
                 1,
                 nomMission,
                 mars,
-                LocalDate.now(),
+                LocalTime.now().plusSeconds(20),
                 100_000,
                 directeur,
                 List.of(
@@ -104,19 +111,13 @@ public class Main {
                         piloteDrone2),
                 enginsMission1);
 
-        Future<?> mission1Future = executor.submit(() -> {
-                mission1.genererZonesObjectifs(Config.random, mars);
-
-                afficher("Démarrage de la mission \"" + nomMission + "\".");
-                mission1.demarrerMission();
-
-                depot.enregistrer(mission1.getRapport());});
+        fileMissions.add(mission1);
 
         Mission mission2 = new Mission(
                 2,
                 "Exploration de la Lune",
                 lune,
-                LocalDate.now(),
+                LocalTime.now(),
                 80_000,
                 directeur,
                 List.of(
@@ -126,19 +127,13 @@ public class Main {
                 enginsMission2);
 
 
-        Future<?> mission2Future = executor.submit(() -> {
-                mission2.genererZonesObjectifs(Config.random, lune);
-
-                afficher("Démarrage de la mission \"Exploration de la Lune\".");
-                mission2.demarrerMission();
-
-                depot.enregistrer(mission2.getRapport());});
+        fileMissions.add(mission2);
 
         Mission mission3 = new Mission(
                 3,
                 "Exploration de Titan",
                 titan,
-                LocalDate.now(),
+                LocalTime.now(),
                 120_000,
                 directeur,
                 List.of(piloteRoverTitan,
@@ -147,28 +142,40 @@ public class Main {
                 enginsMission3);
 
 
-        Future<?> mission3Future = executor.submit(() -> {
-                mission3.genererZonesObjectifs(Config.random, titan);
+        fileMissions.add(mission3);
 
-                afficher("Démarrage de la mission \"Exploration de Titan\".");
-                mission3.demarrerMission();
-
-                depot.enregistrer(mission3.getRapport());});
-
-        
+        List<Future<?>> missionsSoumises = new ArrayList<>();
         try {
-            List<Future<?>> futures = List.of(mission1Future, mission2Future, mission3Future);
-            for (Future<?> future : futures) {
+            while (!fileMissions.isEmpty()) {
+                int missionsAExaminer = fileMissions.size();
+                LocalTime heureActuelle = LocalTime.now();
+
+                for (int i = 0; i < missionsAExaminer; i++) {
+                    Mission mission = fileMissions.remove();
+                    if (!mission.getHeureLancement().isAfter(heureActuelle)) {
+                        missionsSoumises.add(executor.submit(() -> {
+                            mission.executerMission();
+                            RapportMission rapport = mission.getRapport();
+                            depot.enregistrer(rapport);
+                            System.out.println("\n" + rapport);
+                        }));
+                    } else {
+                        fileMissions.add(mission);
+                    }
+                }
+
+                if (!fileMissions.isEmpty()) {
+                    Thread.sleep(1000);
+                }
+            }
+
+            for (Future<?> future : missionsSoumises) {
                 future.get();
             }
         } finally {
             executor.shutdown();
         }
-
-        for (RapportMission rap : depot.trouverTousLesRapports()) {
-            System.out.println();
-            System.out.println(rap);
-        }
+        System.out.println("\nTous les rapports de mission ont été enregistrés dans le dépôt.\n");
         depot.close();
     }
 
@@ -177,4 +184,56 @@ public class Main {
             System.out.println(message);
         }
     }
+
+    public void listEnginsParEtat(List<Engin> engins) {
+        System.out.println("Liste des engins par état :");
+        for (Etat etat : Etat.values()) {
+            System.out.println("État : " + etat);
+            for (Engin engin : engins) {
+                if (engin.getEtat() == etat) {
+                    System.out.println("  - " + engin.getNom() + " (ID: " + engin.getId() + ")");
+                }
+            }
+        }
+    }
+
+    public void listOperateursOccupesEtDisponibles(List<Operateur> operateurs) {
+        System.out.println("Liste des opérateurs occupés et disponibles :");
+        for (Operateur operateur : operateurs) {
+            String statut = (operateur.isMissionEnCours()) ? "Occupé" : "Disponible";
+            System.out.println("  - " + operateur.getNom() + " " + operateur.getPrenom() + " (ID: " + operateur.getId() + ") - Statut : " + statut);
+        }
+    }
+
+    public void listMissionsParBudget(List<Mission> missions) {
+        System.out.println("Liste des missions en cours :");
+        for (Mission mission : missions) {
+            if (mission.getEtat() == EtatMission.EN_COURS) {
+                System.out.println("  - " + mission.getNom() + " (ID: " + mission.getId() + ") - Budget : " + mission.getBudget());
+            }
+        }
+        System.out.println("Liste des missions terminées :");
+        for (Mission mission : missions) {
+            if (mission.getEtat() == EtatMission.TERMINEE) {
+                System.out.println("  - " + mission.getNom() + " (ID: " + mission.getId() + ") - Budget : " + mission.getBudget());
+            }
+        }
+		System.out.println("Liste des missions planifiées :");
+		for (Mission mission : missions) {
+			if (mission.getEtat() == EtatMission.PLANIFIEE) {
+				System.out.println("  - " + mission.getNom() + " (ID: " + mission.getId() + ") - Budget : " + mission.getBudget());
+			}
+		}
+    }
+
+	public void listEchantillonsParMissions(List<Mission> missions) {
+		for (Mission mission : missions) {
+			if (mission.getEtat() == EtatMission.TERMINEE) {
+				RapportMission rapport = mission.getRapport();
+				System.out.println("Mission : " + mission.getNom() + " - Nombre d'échantillons prélevés : " + rapport.getNbreEchantillons());
+			} else {
+				System.out.println("Mission : " + mission.getNom() + " - Rapport non disponible.");
+			}
+		}
+	}
 }

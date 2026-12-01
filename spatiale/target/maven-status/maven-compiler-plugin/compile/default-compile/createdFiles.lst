@@ -11,6 +11,7 @@ spatiale/Mission.class
 spatiale/CorpsCeleste$TypeTerrain.class
 spatiale/Operateur$Competence.class
 spatiale/Engin$TypeDeplacement.class
+spatiale/MainOld.class
 spatiale/Zone.class
 spatiale/CorpsCeleste$TypeMonde.class
 spatiale/Operateur.class

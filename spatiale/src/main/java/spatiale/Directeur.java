@@ -85,11 +85,11 @@ public class Directeur extends Personne {
     }
 
     public void afficherStatistiques() {
-        Main.afficher("Statistiques du Directeur :");
-        Main.afficher("Nombre de missions réussies : " + nombreMissionsReussies);
-        Main.afficher("Budget total des missions réussies : " + budgetTotalMissionsReussies);
-        Main.afficher("Nombre de missions échouées : " + nombreMissionsEchouees);
-        Main.afficher("Budget total des missions échouées : " + budgetTotalMissionsEchouees);
-        Main.afficher("Nombre de missions en cours : " + nombreDeMissionsEnCours);
+        MainOld.afficher("Statistiques du Directeur :");
+        MainOld.afficher("Nombre de missions réussies : " + nombreMissionsReussies);
+        MainOld.afficher("Budget total des missions réussies : " + budgetTotalMissionsReussies);
+        MainOld.afficher("Nombre de missions échouées : " + nombreMissionsEchouees);
+        MainOld.afficher("Budget total des missions échouées : " + budgetTotalMissionsEchouees);
+        MainOld.afficher("Nombre de missions en cours : " + nombreDeMissionsEnCours);
     }
 }

@@ -4,6 +4,7 @@ public class Cadet extends Personne {
     private Operateur tuteur;
     private int compteurMissionsReussies;
     private boolean missionEnCours;
+    private boolean promu;
 
     // faire un if tuteur null {throw} ici et try catch pour la création ? pour ne pas pouvoir créer un cadet sans tuteur par exemple
     public Cadet(String nom, String prenom, Genre genre, String telephone, Operateur newTuteur) {
@@ -44,11 +45,17 @@ public class Cadet extends Personne {
     }
 
     public Operateur promotion() {
+        if (promu) {
+            throw new IllegalStateException("Le cadet a déjà été promu.");
+        }
         if (compteurMissionsReussies < 3) {
             throw new IllegalStateException("Le cadet n'a pas encore réussi 3 missions et ne peut pas être promu.");
         }
+        Operateur operateurPromu = new Operateur(
+                getNom(), getPrenom(), getGenre(), getTelephone(), tuteur.getCompetences());
         tuteur.getCadetsSousTutelle().remove(this);
-        return new Operateur(getNom(), getPrenom(), getGenre(), getTelephone(), tuteur.getCompetences());
+        promu = true;
+        return operateurPromu;
     }
 
     

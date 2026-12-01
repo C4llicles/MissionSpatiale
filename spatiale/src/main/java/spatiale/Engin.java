@@ -120,44 +120,44 @@ abstract class Engin {
 
     public boolean deplacer(List<Integer> newPosition, int idMission, CorpsCeleste corpsCeleste) {
         if (this.etat == Etat.EnMission && this.idMission != idMission) {
-            Main.afficher("Cet engin n'est pas disponible pour cette mission. Il est actuellement occupé par une autre mission.");
+            MainOld.afficher("Cet engin n'est pas disponible pour cette mission. Il est actuellement occupé par une autre mission.");
             return false;
         } else if (this.etat == Etat.Panne) {
-            Main.afficher("L'engin est en panne, il ne peut pas être déplacé. Veuillez le réparer avant de tenter de le déplacer.");
+            MainOld.afficher("L'engin est en panne, il ne peut pas être déplacé. Veuillez le réparer avant de tenter de le déplacer.");
             return false;
         } else if (this.etat == Etat.Detruit) {
-            Main.afficher("L'engin est détruit et ne peut plus être déplacé.");
+            MainOld.afficher("L'engin est détruit et ne peut plus être déplacé.");
             return false;
         } else if (this.etat == Etat.EnMission && this.idMission == idMission) {
             if (this.typeDeplacement == TypeDeplacement.AERIEN) {
-                Main.afficher("L'engin est de type aérien et peut se déplacer vers n'importe quelle zone du corps céleste.");
+                MainOld.afficher("L'engin est de type aérien et peut se déplacer vers n'importe quelle zone du corps céleste.");
                 position = newPosition;
-                Main.afficher("L'engin a été déplacé vers la nouvelle position : " + newPosition);
+                MainOld.afficher("L'engin a été déplacé vers la nouvelle position : " + newPosition);
                 panneAleatoire();
                 return true;
             } else if (this.typeDeplacement == TypeDeplacement.TERRESTRE) {
                 if (corpsCeleste.getCarte()[newPosition.get(0)][newPosition.get(1)].isCartographie()) {
                     if (corpsCeleste.getCarte()[newPosition.get(0)][newPosition.get(1)].isARisque()) {
-                        Main.afficher("Attention : la zone vers laquelle vous tentez de déplacer l'engin est à risque. Déplacement annulé.");
+                        MainOld.afficher("Attention : la zone vers laquelle vous tentez de déplacer l'engin est à risque. Déplacement annulé.");
                         return false;
                     } else {
-                        Main.afficher("La zone vers laquelle vous tentez de déplacer l'engin est sûre. Déplacement autorisé.");
+                        MainOld.afficher("La zone vers laquelle vous tentez de déplacer l'engin est sûre. Déplacement autorisé.");
                         position = newPosition;
-                        Main.afficher("L'engin a été déplacé vers la nouvelle position : " + newPosition);
+                        MainOld.afficher("L'engin a été déplacé vers la nouvelle position : " + newPosition);
                         panneAleatoire();
                         return true;
                     }
                 } else {
-                    Main.afficher("La zone vers laquelle vous tentez de déplacer l'engin n'a pas été cartographiée. Attention : le déplacement vous expose à des risques inconnus. Déplacement autorisé mais soyez prudent...");
+                    MainOld.afficher("La zone vers laquelle vous tentez de déplacer l'engin n'a pas été cartographiée. Attention : le déplacement vous expose à des risques inconnus. Déplacement autorisé mais soyez prudent...");
                     corpsCeleste.getCarte()[newPosition.get(0)][newPosition.get(1)].setCartographie(true);
                     if (corpsCeleste.getCarte()[newPosition.get(0)][newPosition.get(1)].isARisque()) {
-                        Main.afficher("La zone vers laquelle vous vous êtes déplacé était une zone à risque. L'engin a été détruit.");
+                        MainOld.afficher("La zone vers laquelle vous vous êtes déplacé était une zone à risque. L'engin a été détruit.");
                         this.etat = Etat.Detruit;
                         return false;
                     } else {
-                        Main.afficher("La zone vers laquelle vous vous êtes déplacé était une zone sûre.");
+                        MainOld.afficher("La zone vers laquelle vous vous êtes déplacé était une zone sûre.");
                         position = newPosition;
-                        Main.afficher("L'engin a été déplacé vers la nouvelle position : " + newPosition);
+                        MainOld.afficher("L'engin a été déplacé vers la nouvelle position : " + newPosition);
                         panneAleatoire();
                         return true;
                     }
@@ -181,29 +181,29 @@ abstract class Engin {
     public void reparer(Personne personne) {
         if (!(personne instanceof Operateur operateur)) { // si personne n'est pas un operateur alors return
                                                           // si personne un operateur alors operateur = personne, comme ça on a accès aux méthodes de Operateur
-            Main.afficher("Erreur : la personne passée en argument n'est pas un opérateur.");
+            MainOld.afficher("Erreur : la personne passée en argument n'est pas un opérateur.");
             return;
         }
         
         if (!operateur.getCompetences().contains(Competence.MAINTENANCE)) {
-            Main.afficher("Erreur : l'opérateur n'a pas les compétences nécessaires pour réparer l'engin.");
+            MainOld.afficher("Erreur : l'opérateur n'a pas les compétences nécessaires pour réparer l'engin.");
             return;
         }
 
         if (this.etat == Etat.Panne) {
             this.etat = Etat.Disponible;
-            Main.afficher("L'engin a été réparé et est maintenant disponible.");
+            MainOld.afficher("L'engin a été réparé et est maintenant disponible.");
         } else if (this.etat == Etat.Detruit) {
-            Main.afficher("L'engin est détruit et ne peut pas être réparé.");
+            MainOld.afficher("L'engin est détruit et ne peut pas être réparé.");
         } else {
-            Main.afficher("L'engin n'est pas en panne et n'a pas besoin de réparation.");
+            MainOld.afficher("L'engin n'est pas en panne et n'a pas besoin de réparation.");
         }
     }
 
     public void panneAleatoire() {
         if (Config.random.nextDouble() < Config.CHANCE_PANNE) {
             this.etat = Etat.Panne;
-            Main.afficher("L'engin est tombé en panne.");
+            MainOld.afficher("L'engin est tombé en panne.");
         }
     }
 }

@@ -7,7 +7,7 @@ public abstract class Personne {
         Femme,
         Homme,
         Autre
-    } // mettre cet enum en déhors de la classe ?
+    }
 
     private static final AtomicLong COMPTEUR = new AtomicLong(0);
     

@@ -20,6 +20,7 @@ public class Mission {
     private Directeur directeur;
     private List<Operateur> operateurs;
     private List<Engin> engins;
+    private final List<Operateur> operateursPromus = new ArrayList<>();
     private List<Zone.TypeEchantillon> echantillonsPreleves = new ArrayList<>();
     private volatile EtatMission etat = EtatMission.PLANIFIEE; // volatile pour que le programme puisse consulter l'état pendant la simulation
     private RapportMission rapport;
@@ -69,6 +70,10 @@ public class Mission {
 
     public int getBudget() {
         return budget;
+    }
+
+    public List<Operateur> getOperateursPromus() {
+        return List.copyOf(operateursPromus);
     }
 
     public EtatMission getEtat() {
@@ -123,7 +128,7 @@ public class Mission {
             }
         }
         if (zonesObjectifsExplorees >= Config.SEUIL_REUSSITE*corpsCeleste.getNombreZonesObjectifs()) {
-            Main.afficher("Mission réussie : " + zonesObjectifsExplorees + " zones objectifs explorées sur " + corpsCeleste.getNombreZonesObjectifs() + " zones objectifs.");
+            MainOld.afficher("Mission réussie : " + zonesObjectifsExplorees + " zones objectifs explorées sur " + corpsCeleste.getNombreZonesObjectifs() + " zones objectifs.");
             return true;
         } else {
             for (Engin engin : engins) {
@@ -131,30 +136,29 @@ public class Mission {
                     return false;
                 }
         }
-            Main.afficher("Mission échouée : plus aucun engin capable de prélever n'est disponible.");
+            MainOld.afficher("Mission échouée : plus aucun engin capable de prélever n'est disponible.");
             return false;
         }
     }
 
     public synchronized void terminerMission(int nbreZonesExplorees, int nbreEchantillons, int interetTotal) { // synchronized permet d'éviter les bugs lors de la consultation de l'état/récupération du rapport par plusieurs thread en même temps
         if (!(etat == EtatMission.EN_COURS)) {
-            Main.afficher("Mission pas en cours, donc impossible à terminer");
+            MainOld.afficher("Mission pas en cours, donc impossible à terminer");
             return;
         }
 
-        Main.afficher("Clôture de la mission \"" + nom + "\".");
+        MainOld.afficher("Clôture de la mission \"" + nom + "\".");
         boolean reussite = verifierMissionReussie();
 
         if (reussite) {
             for (Operateur op : operateurs) {
-                for (Cadet cadet : op.getCadetsSousTutelle()) {
+                for (Cadet cadet : new ArrayList<>(op.getCadetsSousTutelle())) {
                     if (cadet.isMissionEnCours()) {
                         cadet.incrementerCompteurMissionsReussies();
                         cadet.setMissionEnCours(false);
                     }
                     if (cadet.getCompteurMissionsReussies() >= 3) {
-                        op.getCadetsSousTutelle().remove(cadet);
-                        cadet.promotion();
+                        operateursPromus.add(cadet.promotion());
                     }
                 }
             }
@@ -172,7 +176,7 @@ public class Mission {
 
         for (Engin engin : engins) {
             if (engin.getEtat() != Etat.Detruit) {
-                Main.afficher("L'engin " + engin.getNom() + " est de retour à la base et est maintenant disponible.");
+                MainOld.afficher("L'engin " + engin.getNom() + " est de retour à la base et est maintenant disponible.");
                 engin.setEtat(Etat.Disponible);
             }
             engin.libererMission();
@@ -182,8 +186,8 @@ public class Mission {
         etat = EtatMission.TERMINEE;
         
         this.rapport = new RapportMission(this.nom, this.heureLancement, this.corpsCeleste.getNom(), corpsCeleste.getLongueur()*corpsCeleste.getLargeur() , corpsCeleste.getNombreZonesObjectifs(), nbreZonesExplorees, zonesObjectifsExplorees, nbreEchantillons, interetTotal, reussite, budget);
-        Main.afficher("Mission \"" + nom + "\" terminée : " + (reussite ? "réussite." : "échec."));
-        Main.afficher("Bilan : " + nbreZonesExplorees + " zones explorées sur "
+        MainOld.afficher("Mission \"" + nom + "\" terminée : " + (reussite ? "réussite." : "échec."));
+        MainOld.afficher("Bilan : " + nbreZonesExplorees + " zones explorées sur "
                 + corpsCeleste.getNombreZonesObjectifs() + " zones objectifs, "
                 + nbreEchantillons + " échantillons, intérêt scientifique total de "
                 + interetTotal + ", budget de " + budget + ".");
@@ -198,7 +202,7 @@ public class Mission {
 
     public void executerMission() {
         genererZonesObjectifs(Config.random, corpsCeleste);
-        Main.afficher("Démarrage de la mission \"" + nom + "\".");
+        MainOld.afficher("Démarrage de la mission \"" + nom + "\".");
         demarrerMission();
     }
 
@@ -206,28 +210,28 @@ public class Mission {
         // Conditions de démarrage de la mission
         for (Operateur op : operateurs) {
             if (op.isMissionEnCours()) {
-                Main.afficher("Impossible de démarrer la mission : l'opérateur " + op.getNom() + " est déjà en mission.");
+                MainOld.afficher("Impossible de démarrer la mission : l'opérateur " + op.getNom() + " est déjà en mission.");
                 return;
             }
             for (Cadet cadet : op.getCadetsSousTutelle()) {
                 if (cadet.isMissionEnCours()) {
-                    Main.afficher("Impossible de démarrer la mission : le cadet " + cadet.getNom() + " est déjà en mission.");
+                    MainOld.afficher("Impossible de démarrer la mission : le cadet " + cadet.getNom() + " est déjà en mission.");
                     return;
                 }
             }
         }
         for (Engin engin : engins) {
             if (engin.getEtat() != Etat.Disponible) {
-                Main.afficher("Impossible de démarrer la mission : l'engin " + engin.getNom() + " n'est pas disponible.");
+                MainOld.afficher("Impossible de démarrer la mission : l'engin " + engin.getNom() + " n'est pas disponible.");
                 return;
             }
             if (engin.getOperateur() == null) {
-                Main.afficher("Impossible de démarrer la mission : l'engin " + engin.getNom() + " n'a pas d'opérateur assigné.");
+                MainOld.afficher("Impossible de démarrer la mission : l'engin " + engin.getNom() + " n'a pas d'opérateur assigné.");
                 return;
             }
         }
         if (directeur == null) {
-            Main.afficher("Impossible de démarrer la mission : aucun directeur assigné.");
+            MainOld.afficher("Impossible de démarrer la mission : aucun directeur assigné.");
             return;
         }
 

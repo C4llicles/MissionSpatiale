@@ -6,7 +6,7 @@
              version="3.2">
 
     <persistence-unit name="spatialePU" transaction-type="RESOURCE_LOCAL">
-        <class>spatiale.RapportMission</class>
+        <class>spatiale.domain.mission.RapportMission</class>
 
         <properties>
             <property name="jakarta.persistence.jdbc.driver"
